@@ -10,6 +10,8 @@ tripRouter.post('/:id/newactivity', tripController.newActivityPost)
 
 tripRouter.patch('/:id/deleteactivities', tripController.deleteActivitiesPatch)
 
+tripRouter.delete('/:id/deleteactivity/:activityId', tripController.deleteActivityDelete)
+
 tripRouter.get('/:id/allactivities', tripController.activitiesGet)
 
 tripRouter.patch('/:id/settime/:activityId', tripController.activityStartTimePatch)
