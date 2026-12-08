@@ -1,5 +1,6 @@
 import { handleValidation } from "./handleValidation.ts";
 import { body, param } from "express-validator";
+import { prisma } from "../db/db.ts";
 
 export const validateNewTrip = [
     body("name")
@@ -22,5 +23,12 @@ export const validateNewTrip = [
             }
             return true;
         }),
+    handleValidation
+]
+
+export const validateDeleteTrip = [
+    param("id")
+        .isInt({min: 1}).withMessage("ID must be an integer")
+        .toInt(),
     handleValidation
 ]
