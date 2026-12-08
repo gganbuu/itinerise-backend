@@ -24,10 +24,6 @@ export async function tripGet(req: Request, res: Response) {
 
 export async function newActivityPost(req: Request, res: Response) {
     const tripId = Number(req.params.id);
-    if (!Number.isInteger(tripId)) {
-        res.status(400).json({error: "TypeError: TripID is not an number"})
-        return
-    }
 
     const { name, category, location, duration, cost, description } = req.body;
     const durationMinutes = Math.round(Number(duration) * 60)
@@ -39,7 +35,7 @@ export async function newActivityPost(req: Request, res: Response) {
                 name,
                 category,
                 location,
-                durationMinutes,
+                durationMinutes,        
                 cost,
                 description
             }
@@ -101,14 +97,15 @@ export async function activityStartTimePatch(req: Request, res: Response) {
 export async function deleteActivitiesPatch(req: Request, res: Response) {
     const tripId = Number(req.params.id)
 
-    if (!Number.isInteger(tripId)) {
-        res.status(400).json({ error: "Invalid id"})
-        return
-    }
-
     const result = await prisma.activity.deleteMany({
         where: { tripId: tripId}
     })
+    
+    if (result.count == 0) {
+        res.status(404).json({error: `Error: TripID ${tripId} not found or no activities found on ID`})
+        return
+    }
+
 
     res.status(204).end()
 }

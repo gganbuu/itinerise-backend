@@ -36,3 +36,10 @@ export const validateNewActivity = [
     handleValidation
 ]
 
+export const validateDeleteActivities = [
+    param('id')
+        .isInt().withMessage("Trip ID must be an Integer")
+        .toInt(),
+    handleValidation
+]
+

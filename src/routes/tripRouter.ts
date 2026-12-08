@@ -9,7 +9,7 @@ tripRouter.get("/:id", tripValidator.validateGetTrip, tripController.tripGet)
 
 tripRouter.post('/:id/newactivity', tripValidator.validateNewActivity, tripController.newActivityPost)
 
-tripRouter.patch('/:id/deleteactivities', tripController.deleteActivitiesPatch)
+tripRouter.patch('/:id/deleteactivities', tripValidator.validateDeleteActivities ,tripController.deleteActivitiesPatch)
 
 tripRouter.delete('/:id/deleteactivity/:activityId', tripController.deleteActivityDelete)
 
