@@ -7,7 +7,7 @@ export const tripRouter = Router();
 
 tripRouter.get("/:id", tripValidator.validateGetTrip, tripController.tripGet)
 
-tripRouter.post('/:id/newactivity', tripController.newActivityPost)
+tripRouter.post('/:id/newactivity', tripValidator.validateNewActivity, tripController.newActivityPost)
 
 tripRouter.patch('/:id/deleteactivities', tripController.deleteActivitiesPatch)
 
