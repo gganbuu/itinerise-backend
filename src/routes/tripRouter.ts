@@ -15,3 +15,5 @@ tripRouter.delete('/:id/deleteactivity/:activityId', tripController.deleteActivi
 tripRouter.get('/:id/allactivities', tripController.activitiesGet)
 
 tripRouter.patch('/:id/settime/:activityId', tripController.activityStartTimePatch)
+
+tripRouter.patch('/:id/editactivity/:activityId', tripController.activityEditPatch)

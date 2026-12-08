@@ -132,12 +132,46 @@ export async function deleteActivityDelete(req: Request, res: Response) {
         return
     }
 
-    const result = await prisma.activity.delete({
+    try {
+        await prisma.activity.delete({
+            where: {
+                id: activityId,
+                tripId: tripId,
+            }
+        })
+        res.status(204).end()
+    } catch (error) {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+            res.status(404).json({ error: "Activity not found"})
+            return
+        }
+        throw error;
+    }
+}
+
+export async function activityEditPatch(req: Request, res: Response) {
+    const tripId = Number(req.params.id)
+    const activityId = Number(req.params.activityId)
+
+    const { name, category, location, duration, cost, description } = req.body;
+    const durationMinutes = Math.round(Number(duration) * 60)
+    const startTime = req.body.startTime ? new Date(req.body.startTime) : null
+    const result = await prisma.activity.update({
         where: {
             id: activityId,
             tripId: tripId,
+        },
+        data: {
+            name: name,
+            category: category,
+            location: location,
+            durationMinutes: durationMinutes,
+            startTime: startTime,
+            cost: cost,
+            description: description
         }
-    })
+    })  
 
-    res.status(204).end()
+    res.status(200).end()
+
 }
