@@ -114,16 +114,6 @@ export async function deleteActivityDelete(req: Request, res: Response) {
     const tripId = Number(req.params.id)
     const activityId = Number(req.params.activityId)
 
-    if (!Number.isInteger(tripId)) {
-        res.status(400).json({ error: "Invalid trip id"})
-        return
-    }
-
-    if (!Number.isInteger(activityId)) {
-        res.status(400).json({ error: "Invalid activity id"})
-        return
-    }
-
     try {
         await prisma.activity.delete({
             where: {
