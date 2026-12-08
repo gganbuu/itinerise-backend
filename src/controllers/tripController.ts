@@ -2,6 +2,26 @@ import type { Request, Response } from "express";
 import { Prisma } from "../generated/prisma/client.ts";
 import { prisma } from "../db/db.ts" 
 
+export async function tripGet(req: Request, res: Response) {
+    const id = Number(req.params.id)
+
+    const trip = await prisma.trip.findUnique({
+        where: { id },
+        include: {
+            activities: {
+                orderBy: {startTime: { sort: "asc", nulls: "last"} },
+            },
+        },
+    });
+
+    if (!trip) {
+        res.status(404).json({ error: "Trip not found"});
+        return
+    }
+    
+    res.status(200).json(trip)
+}
+
 export async function newActivityPost(req: Request, res: Response) {
     const tripId = Number(req.params.id);
     if (!Number.isInteger(tripId)) {
@@ -46,32 +66,7 @@ export async function activitiesGet(req: Request, res: Response) {
     res.status(200).json(allActivities)
 }
 
-export async function tripGet(req: Request, res: Response) {
-    // get id from params
-    const id = Number(req.params.id)
-    
-    // check if number is integer
-    if (!Number.isInteger(id)) {
-        res.status(400).json({ error: "Invalid trip id"})
-        return
-    }
 
-    const trip = await prisma.trip.findUnique({
-        where: { id },
-        include: {
-            activities: {
-                orderBy: {startTime: { sort: "asc", nulls: "last"} },
-            },
-        },
-    });
-
-    if (!trip) {
-        res.status(404).json({ error: "Trip not found"});
-        return
-    }
-    
-    res.status(200).json(trip)
-}
 
 export async function activityStartTimePatch(req: Request, res: Response) {
     // get ids from request parameters
