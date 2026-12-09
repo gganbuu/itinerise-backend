@@ -131,6 +131,7 @@ export async function activityEditPatch(req: Request, res: Response) {
     const { name, category, location, duration, cost, description } = req.body;
     const durationMinutes = Math.round(Number(duration) * 60)
     const startTime = req.body.startTime ? new Date(req.body.startTime) : null
+    
     const result = await prisma.activity.update({
         where: {
             id: activityId,

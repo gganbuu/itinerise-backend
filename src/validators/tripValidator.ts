@@ -1,9 +1,28 @@
 import { handleValidation } from "./handleValidation.ts";
 import { body, param } from "express-validator";
+import { Temporal } from "temporal-polyfill";   
+
+export const validateTripID = [
+    param('id')
+        .isInt().withMessage("Trip ID must be an Integer")
+        .toInt(),
+    handleValidation
+]
+
+export const validateTripAndActivityID = [
+    param('id')
+        .isInt().withMessage("Trip ID must be an Integer")
+        .toInt(),
+    param('activityId')
+        .isInt().withMessage("Activity ID must be an Integer")
+        .toInt(),
+    handleValidation
+]
+
 
 export const validateNewActivity = [
     param('id')
-        .isInt().withMessage("Trip ID must be an integer")
+        .isInt().withMessage("Trip ID must be an Integer")
         .toInt(),
     body('name')
         .isString()
@@ -28,30 +47,35 @@ export const validateNewActivity = [
     handleValidation
 ]
 
-export const validateTripID = [
-    param('id')
-        .isInt().withMessage("Trip ID must be an Integer")
-        .toInt(),
-    handleValidation
-]
 
-export const validateTripAndActivityID = [
+export const validateStartTime = [
     param('id')
         .isInt().withMessage("Trip ID must be an Integer")
         .toInt(),
     param('activityId')
         .isInt().withMessage("Activity ID must be an Integer")
         .toInt(),
-    handleValidation
-]
-
-export const validateStartTime = [
-    ...validateTripAndActivityID,
     body('startTime')
         .exists().withMessage("startTime is required, (use null to unschedule)"),
     body('startTime')
         .optional({ values: "null"})
         .isISO8601().withMessage("startTime must be a valid date or null"),
     handleValidation    
+]
+
+export const validateEditTrip = [
+    ...validateNewActivity,
+    ...validateStartTime,
+    body('startTime')
+        .custom((startTime, {req }) => {
+            const start = Temporal.Instant.from(startTime).toZonedDateTimeISO('UTC');
+            const end = start.add({ minutes: Math.round(Number(req.body.duration) * 60) });
+            const nextMidnight = start.toPlainDate().add({ days: 1 }).toZonedDateTime('UTC');
+            if (Temporal.ZonedDateTime.compare(end, nextMidnight) > 0) {
+                throw new Error("Activity time interval cannot overlap over midnight");
+            }
+            return true;
+        }),
+    handleValidation
 ]
 

@@ -17,4 +17,4 @@ tripRouter.get('/:id/allactivities', tripValidator.validateTripID, tripControlle
 
 tripRouter.patch('/:id/settime/:activityId', tripValidator.validateStartTime, tripController.activityStartTimePatch)
 
-tripRouter.patch('/:id/editactivity/:activityId', tripController.activityEditPatch)
+tripRouter.patch('/:id/editactivity/:activityId', tripValidator.validateEditTrip, tripController.activityEditPatch)
