@@ -11,7 +11,7 @@ tripRouter.post('/:id/newactivity', tripValidator.validateNewActivity, tripContr
 
 tripRouter.patch('/:id/deleteactivities', tripValidator.validateTripID, tripController.deleteActivitiesPatch)
 
-tripRouter.delete('/:id/deleteactivity/:activityId', tripValidator.validateDeleteActivity, tripController.deleteActivityDelete)
+tripRouter.delete('/:id/deleteactivity/:activityId', tripValidator.validateTripAndActivityID, tripController.deleteActivityDelete)
 
 tripRouter.get('/:id/allactivities', tripValidator.validateTripID, tripController.activitiesGet)
 

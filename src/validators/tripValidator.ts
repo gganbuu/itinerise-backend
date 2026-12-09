@@ -35,7 +35,7 @@ export const validateTripID = [
     handleValidation
 ]
 
-export const validateDeleteActivity = [
+export const validateTripAndActivityID = [
     param('id')
         .isInt().withMessage("Trip ID must be an Integer")
         .toInt(),
@@ -46,7 +46,7 @@ export const validateDeleteActivity = [
 ]
 
 export const validateStartTime = [
-    ...validateDeleteActivity,
+    ...validateTripAndActivityID,
     body('startTime')
         .exists().withMessage("startTime is required, (use null to unschedule)"),
     body('startTime')
