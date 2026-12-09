@@ -28,7 +28,7 @@ export const validateNewActivity = [
     handleValidation
 ]
 
-export const validateID = [
+export const validateTripID = [
     param('id')
         .isInt().withMessage("Trip ID must be an Integer")
         .toInt(),

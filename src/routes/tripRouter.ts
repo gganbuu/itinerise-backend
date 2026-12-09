@@ -5,15 +5,15 @@ import * as tripValidator from "../validators/tripValidator.ts"
 
 export const tripRouter = Router();
 
-tripRouter.get("/:id", tripValidator.validateID, tripController.tripGet)
+tripRouter.get("/:id", tripValidator.validateTripID, tripController.tripGet)
 
 tripRouter.post('/:id/newactivity', tripValidator.validateNewActivity, tripController.newActivityPost)
 
-tripRouter.patch('/:id/deleteactivities', tripValidator.validateID, tripController.deleteActivitiesPatch)
+tripRouter.patch('/:id/deleteactivities', tripValidator.validateTripID, tripController.deleteActivitiesPatch)
 
 tripRouter.delete('/:id/deleteactivity/:activityId', tripValidator.validateDeleteActivity, tripController.deleteActivityDelete)
 
-tripRouter.get('/:id/allactivities', tripValidator.validateID, tripController.activitiesGet)
+tripRouter.get('/:id/allactivities', tripValidator.validateTripID, tripController.activitiesGet)
 
 tripRouter.patch('/:id/settime/:activityId', tripValidator.validateStartTime, tripController.activityStartTimePatch)
 
