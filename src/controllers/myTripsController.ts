@@ -49,5 +49,10 @@ export async function tripDelete(req: Request, res: Response) {
         where: {id: tripId}
     })
 
-    res.status(204).end()
+    if (result.count === 0) {
+        res.status(404).json({ error: "Trip not found"});
+        return;
+    }
+
+    res.status(204).end();
 }
