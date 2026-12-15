@@ -1,0 +1,47 @@
+Add request validation middleware for trip and activity routes
+
+## What this does
+Bad input to the trip and activity endpoints (IDs that aren't numbers, missing or too-long names, invalid dates, end dates before start dates, activities running past midnight) now gets a 400 with clear error messages before it reaches the database. Deleting a trip that doesn't exist, or clearing activities when there are none, now returns a 404 instead of a silent 204.
+
+## Changes
+- `src/validators/handleValidation.ts` (new): shared middleware that collects express-validator errors and returns `400 { errors: [...] }`, or calls `next()` if there are none.
+- `src/validators/myTripsValidator.ts` (new):
+  - `validateNewTrip`: name and destination must be non-empty strings of 50 characters or fewer; `startDate` and `endDate` must be ISO 8601; `endDate` can't be before `startDate`.
+  - `validateDeleteTrip`: `:id` must be an integer of at least 1. Defined here but not yet used by any route (see Notes).
+- `src/validators/tripValidator.ts` (new):
+  - `validateTripID`: `:id` must be an integer.
+  - `validateTripAndActivityID`: `:id` and `:activityId` must both be integers.
+  - `validateNewActivity`: trip ID, name (1–50 chars), location, duration (at least 0.25 h / 15 min), plus optional `startTime` (ISO 8601), `cost` (decimal) and `description` (up to 150 chars).
+  - `validateStartTime`: both IDs; `startTime` is required and must be an ISO 8601 date or `null` (null = unschedule).
+  - `validateEditTrip`: combines `validateNewActivity` and `validateStartTime`, then uses Temporal to check that `startTime + duration` doesn't cross midnight UTC.
+- `src/routes/tripRouter.ts`: adds the matching validator before each controller:
+  - `GET /:id`, `PATCH /:id/deleteactivities` and `GET /:id/allactivities` use `validateTripID`
+  - `POST /:id/newactivity` uses `validateNewActivity`
+  - `DELETE /:id/deleteactivity/:activityId` uses `validateTripAndActivityID`
+  - `PATCH /:id/settime/:activityId` uses `validateStartTime`
+  - `PATCH /:id/editactivity/:activityId` uses `validateEditTrip`
+- `src/routes/myTripsRouter.ts`: `POST /newtrip` now uses `validateNewTrip`.
+- `src/controllers/tripController.ts`:
+  - Removed the manual `Number.isInteger` ID checks from `newActivityPost`, `tripGet`, `activityStartTimePatch`, `deleteActivitiesPatch` and `deleteActivityDelete`, because the validators handle them now.
+  - Moved `tripGet` to the top of the file. No change in behaviour.
+  - `deleteActivitiesPatch` returns 404 when `deleteMany` removes 0 rows.
+- `src/controllers/myTripsController.ts`: `tripDelete` returns `404 "Trip not found"` when `deleteMany` removes 0 rows, instead of always returning 204.
+
+## How I tested it
+- [ ] `npm run typecheck` and `npm run build` (there is no `lint` script in this repo)
+- [ ] Normal case: create a trip, add an activity, set its time, edit it, delete it, clear all activities, delete the trip. Each returns 2xx.
+- [ ] Error case: non-numeric `:id` / `:activityId` returns 400; empty or 51+ character trip name returns 400; `endDate` before `startDate` returns 400; duration under 0.25 returns 400; an edit with start 23:00 and duration 2 returns 400 (crosses midnight); deleting a trip ID that doesn't exist returns 404.
+- [ ] Cancel / close / back button: N/A (backend only)
+- [ ] Related features still work: frontend trip list, trip page, activity bank and scheduling still load and save.
+
+## Notes
+Things a reviewer should look at:
+- **Editing an unscheduled activity may fail.** `validateStartTime` accepts `startTime: null`, but the midnight check in `validateEditTrip` then calls `Temporal.Instant.from(null)`, which throws, so editing an activity that's in the activity bank (no start time) will probably return 400. The custom check should skip when `startTime` is null.
+- `validateEditTrip` spreads two arrays that each end in `handleValidation`, so `handleValidation` runs up to three times and `:id`/`:activityId` are checked twice. This works, but it's untidy. It's also named "EditTrip" when it validates an activity edit.
+- `validateDeleteTrip` exists but isn't attached to `DELETE /mytrips/delete/:id`, so that route still has no ID validation.
+- `deleteActivitiesPatch` now returns 404 when a trip has no activities, not only when the trip doesn't exist. If the frontend calls "clear all" on an empty trip, it will get an error.
+- `validateTripID` uses `isInt()` without `{ min: 1 }`, unlike `validateDeleteTrip`.
+- `category` isn't validated on new or edited activities.
+- Copy-paste typo: the destination length error says "Trip name cannot be more than 50 characters."
+
+

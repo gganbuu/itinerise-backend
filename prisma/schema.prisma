@@ -12,13 +12,26 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id Int @id @default(autoincrement())
+  firstName String
+  lastName String
+  email String @unique
+  password String
+  trips Trip[]
+}
+
 model Trip {
   id Int @id @default(autoincrement())
+  userId Int
   name String
   destination String
-  startDate DateTime @db.Date()
+  startDate DateTime @db.Date() 
   endDate DateTime @db.Date()
   activities Activity[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
 }
 
 model Activity {
